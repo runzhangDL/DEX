@@ -5,6 +5,7 @@ import numpy as np
 import warp as wp
 
 ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets"
+FRANKA_URDF_PATH = ASSETS_DIR / "franka_emika_panda" / "urdf" / "fr3_franka_hand.urdf"
 
 FRANKA_FINGER_CLOSED = 0.0
 FRANKA_FINGER_OPEN = 0.04
@@ -49,11 +50,11 @@ def create_tabletop_manipulation_scene(include_cube: bool = True) -> newton.Mode
 
     robot_base_pos = table_top_center + wp.vec3(-0.5, 0.0, 0.0)
     builder.add_urdf(
-        str(newton.utils.download_asset("franka_emika_panda") / "urdf/fr3_franka_hand.urdf"),
+        str(FRANKA_URDF_PATH),
         xform=wp.transform(robot_base_pos, wp.quat_identity()),
         floating=False,
         enable_self_collisions=False,
-        parse_visuals_as_colliders=False,
+        parse_visuals_as_colliders=False
     )
 
     builder.joint_q[:FRANKA_DOF_COUNT] = FRANKA_HOME_Q

@@ -1,0 +1,25 @@
+# Virtual environments
+.venv/
+env/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ruff_cache/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated visual recordings & simulation caches
+_static/
+*.viser
+*.usd
+*.usda
+
+# Distribution / builds
+build/
+dist/
+*.egg-info/

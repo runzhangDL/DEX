@@ -19,6 +19,12 @@ _static/
 *.usd
 *.usda
 
+# Generated camera captures (dummy_train.py --viewer / --camera)
+recordings/
+renders/
+*.gif
+*.mp4
+
 # Distribution / builds
 build/
 dist/

@@ -8,7 +8,10 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "einops>=0.8.2",
     "newton[examples]>=1.5.0",
+    "timm>=1.0.28",
+    "torch>=2.13.0",
     "viser>=1.1.0",
 ]
 

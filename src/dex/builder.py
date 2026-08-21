@@ -32,6 +32,16 @@ FRANKA_ARM_DOF_COUNT = 7
 FRANKA_EFFORT_LIMITS = [87, 87, 87, 87, 12, 12, 12, 100, 100]
 FRANKA_MUJOCO_ARMATURE = [0.195] * 4 + [0.074] * 3 + [0.1] * 2
 
+# Position-actuator PD gains for the first 9 Franka DOFs. The URDF importer only
+# ever sets joint_target_kd (from <dynamics damping=...>); it never sets
+# joint_target_ke (stiffness defaults to 0.0), so without these, control.joint_target_q
+# has no real holding authority -- writing a target does effectively nothing. These
+# values (650 stiffness / 100 damping, uniform across all 9 DOFs) are copied directly
+# from newton's own official Panda tutorial (example_robot_panda_hydro.py) as a
+# reasonable starting point; retune per-joint if the arm feels too soft/stiff.
+FRANKA_TARGET_KE = [650.0] * FRANKA_DOF_COUNT
+FRANKA_TARGET_KD = [100.0] * FRANKA_DOF_COUNT
+
 # Real threaded nut/bolt meshes, loaded from your local copy of Newton's factory
 # nut/bolt assets (assets/factory_nut_bolt/), using the same load-mesh-then-cook-SDF
 # pipeline and hydroelastic ShapeConfig as `python -m newton.examples nut_bolt_hydro`.
@@ -155,6 +165,12 @@ def create_tabletop_manipulation_scene(seed: int | None = None) -> newton.Model:
     builder.joint_q[:FRANKA_DOF_COUNT] = FRANKA_HOME_Q
     builder.joint_effort_limit[:FRANKA_DOF_COUNT] = FRANKA_EFFORT_LIMITS
     builder.joint_armature[:FRANKA_DOF_COUNT] = FRANKA_MUJOCO_ARMATURE
+    # joint_target_q is what Control.joint_target_q gets cloned from at model.control()
+    # time -- it's a separate array from joint_q (the starting pose), so it needs its
+    # own seed or the first control target defaults to 0 instead of the home pose.
+    builder.joint_target_q[:FRANKA_DOF_COUNT] = FRANKA_HOME_Q
+    builder.joint_target_ke[:FRANKA_DOF_COUNT] = FRANKA_TARGET_KE
+    builder.joint_target_kd[:FRANKA_DOF_COUNT] = FRANKA_TARGET_KD
 
     def random_table_xy() -> tuple[float, float]:
         dx = rng.uniform(-TABLE_PLACEMENT_HALF_RANGE, TABLE_PLACEMENT_HALF_RANGE)
